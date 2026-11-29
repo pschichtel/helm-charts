@@ -5372,6 +5372,17 @@ entries:
   powerdns:
   - apiVersion: v2
     appVersion: 5.1.7
+    created: "2026-11-29T16:00:03.247252703Z"
+    description: A Helm chart to deploy PowerDNS to Kubernetes
+    digest: 1970646d7f3f002d6fa504805a0ac562101d2060241378bce962d1230eb76b03
+    home: https://www.powerdns.com/
+    name: powerdns
+    type: application
+    urls:
+    - https://github.com/pschichtel/helm-charts/releases/download/powerdns-0.11.1/powerdns-0.11.1.tgz
+    version: 0.11.1
+  - apiVersion: v2
+    appVersion: 5.1.7
     created: "2026-11-28T19:33:15.966836926Z"
     description: A Helm chart to deploy PowerDNS to Kubernetes
     digest: b5c05fe4c0874c17958686e4f7f9d80b80782442909dc914cf6f488de6d5af83
@@ -8302,4 +8313,4 @@ entries:
     urls:
     - https://github.com/pschichtel/helm-charts/releases/download/znc-0.1.0/znc-0.1.0.tgz
     version: 0.1.0
-generated: "2026-11-29T14:27:23.907385538Z"
+generated: "2026-11-29T16:00:03.247926387Z"
