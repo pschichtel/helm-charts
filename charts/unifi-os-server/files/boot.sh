@@ -216,5 +216,11 @@ while IFS= read -r f; do
   ) | LOG_FILE="$f" python3 -u -c "$FILE_LOG_FORMATTER" | out &
 done <<< "${UOS_LOG_FILES:-}"
 
+# systemd must know it runs in a container ($container, as container managers
+# set it). It cannot tell on its own here, and would then shut down like a
+# machine: remount every file system read-only (also on the node: a volume of
+# its own, e.g. LVM, stays read-only for the next pod), swapoff, detach DM and
+# loop devices.
+export container=docker
 log "starting systemd"
 exec /sbin/init

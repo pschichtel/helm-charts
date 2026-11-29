@@ -226,6 +226,28 @@ console is back after about 40 s. Restarts of single services
 (`systemctl restart unifi`, e.g. after changing the Network memory limit) are
 done by systemd itself.
 
+### Container detection (`container=docker`)
+
+systemd cannot tell that it runs in a container here: there is no
+`/run/systemd/container`, and the kernel no longer gives it away
+(`systemd-detect-virt -c` prints `none`). It then shuts down like a machine:
+`systemd-shutdown` remounts every file system read-only, turns off swap and
+detaches loop, MD and DM devices. In a privileged container that reaches the
+node: a remount read-only applies to the file system itself, so a volume used
+only by this pod (e.g. an LVM PVC) stayed read-only on the node and for every
+following pod ("Read-only file system" from core's WebRTC add-on at
+`/data/unifi-core/logs`). Where the volume is a directory on a busy node disk
+(kind, local-path) the remount fails with `EBUSY`, which hides the problem.
+`boot.sh` therefore starts systemd with `container=docker`, the variable
+container managers set for it; systemd then leaves mounts, swap and devices
+alone at shutdown. To verify: `systemd-detect-virt -c` in the pod prints
+`docker`, and the node's kernel log (`dmesg`) shows no `systemd-shutdown`
+"Remounting ... read-only" lines after a restart.
+
+A volume already left read-only: remount it on the node
+(`mount -o remount,rw <mount point>`), or stop the pod until the volume is
+unmounted and start it again.
+
 ### Time zone
 
 Core sets the zone with `ubnt-systool timezone` (`/etc/localtime`,
