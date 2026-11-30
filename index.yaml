@@ -1871,6 +1871,17 @@ entries:
     urls:
     - https://github.com/pschichtel/helm-charts/releases/download/graylog-0.1.0/graylog-0.1.0.tgz
     version: 0.1.0
+  home-assistant:
+  - apiVersion: v2
+    appVersion: 2026.11.3
+    created: "2026-11-30T01:38:30.241883743Z"
+    description: A Helm chart for Home Assistant
+    digest: cab3f9ff55cca5a5c448fe1281f4653cfd5023dcd984ac24753edeb34517deb3
+    name: home-assistant
+    type: application
+    urls:
+    - https://github.com/pschichtel/helm-charts/releases/download/home-assistant-0.1.0/home-assistant-0.1.0.tgz
+    version: 0.1.0
   jdownloader:
   - apiVersion: v2
     appVersion: 26.11.2
@@ -8332,4 +8343,4 @@ entries:
     urls:
     - https://github.com/pschichtel/helm-charts/releases/download/znc-0.1.0/znc-0.1.0.tgz
     version: 0.1.0
-generated: "2026-11-29T17:34:38.780366402Z"
+generated: "2026-11-30T01:38:30.429413788Z"
