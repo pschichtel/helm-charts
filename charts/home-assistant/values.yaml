@@ -1,0 +1,53 @@
+image:
+  registry: ghcr.io
+  repository: home-assistant/home-assistant
+  tag: null
+  digest: null
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+podAnnotations: {}
+podLabels: {}
+podHostname: ""
+
+service:
+  type: ClusterIP
+  externalTrafficPolicy: null
+  annotations: {}
+
+ingress:
+  enabled: true
+  hosts: []
+  className: null
+  annotations: {}
+  tls: []
+    # - secretName: chart-example-tls
+    #   hosts:
+    #     - chart-example.local
+
+persistence:
+  enabled: false
+  pvc:
+    name: ''
+    create: false
+    annotations: {}
+    spec:
+      # storageClassName:
+      accessModes:
+        - ReadWriteOnce
+      resources:
+        requests:
+          storage: 5Gi
+
+timezone: Europe/Berlin
+
+config:
+  configuration: ''
+  automations: |
+    []
+  scripts: ''
+  scenes: ''
+  secrets: null

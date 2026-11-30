@@ -1,0 +1,84 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "home-assistant.fullname" . }}
+  labels:
+    {{- include "home-assistant.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "home-assistant.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      labels:
+        {{- include "home-assistant.labels" . | nindent 8 }}
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+        config-version: {{ .Values.config | toYaml | adler32sum | quote }}
+    spec:
+      hostname: {{ .Values.podHostname | default .Chart.Name }}
+      containers:
+        - name: {{ .Chart.Name }}
+          {{- $repo := print .Values.image.registry "/" .Values.image.repository }}
+          {{- if .Values.image.digest }}
+          image: {{ print $repo "@" .Values.image.digest | quote }}
+          {{- else }}
+          image: {{ print $repo ":" (.Values.image.tag | default .Chart.AppVersion) | quote }}
+          {{- end }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8123
+              protocol: TCP
+          env:
+            - name: TZ
+              value: {{ .Values.timezone | quote }}
+          volumeMounts:
+            - name: config
+              mountPath: /config/configuration.yaml
+              subPath: configuration
+            - name: config
+              mountPath: /config/automations.yaml
+              subPath: automations
+            - name: config
+              mountPath: /config/scripts.yaml
+              subPath: scripts
+            - name: config
+              mountPath: /config/scenes.yaml
+              subPath: scenes
+            - name: secrets
+              mountPath: /config/secrets.yaml
+              {{- if kindIs "string" .Values.config.secrets }}
+              subPath: secrets
+              {{- else }}
+              subPath: {{ (.Values.config.secrets).key | quote }}
+              {{- end }}
+            - name: persistence
+              mountPath: /config/.storage
+      volumes:
+        - name: config
+          configMap:
+            name: {{ include "home-assistant.fullname" . }}
+        - name: secrets
+          secret:
+            {{- if kindIs "string" .Values.config.secrets }}
+            secretName: {{ include "home-assistant.fullname" . }}
+            {{- else }}
+            secretName: {{ (.Values.config.secrets).name | quote }}
+            {{- end }}
+        - name: persistence
+          {{- if .Values.persistence.enabled }}
+          persistentVolumeClaim:
+            claimName: {{ .Values.persistence.pvc.name | default (include "home-assistant.fullname" .) }}
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
