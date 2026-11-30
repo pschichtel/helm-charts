@@ -258,13 +258,47 @@ console.
 
 ## Logging
 
-Upstream's forwarder (`/root/uos-logs.cjs`) follows the journal of the UniFi
-units (`unifi*`, `uos*`, `ulp*`, `ucs*`, `uid-agent`, `nginx`, `postgresql`,
-`mongodb`) and writes them to the container log as
-`<time> [<service>] <LEVEL>: <message>` (`UOS_LOG_FORMAT=json` for JSON).
-What the apps write only to their own files is not forwarded: core's
-`/data/unifi-core/logs/*.log` and the Network app's
-`/data/unifi/logs/server.log`.
+The container log has two sources, both in the format
+`<time> [<service>] <LEVEL>: <message>` (`UOS_LOG_FORMAT=json` in `extraEnv`
+for JSON):
+
+- **The journal**: upstream's forwarder (`/root/uos-logs.cjs`) follows the
+  UniFi units (`unifi*`, `uos*`, `ulp*`, `ucs*`, `uid-agent`, `nginx`,
+  `postgresql`, `mongodb`). Their own logs are mostly not in the journal,
+  though: `unifi.service` writes little more than start and stop messages.
+- **The apps' log files** (`logs.files`): `boot.sh` follows them with
+  `tail -F` (rotation-safe; files may appear later) and prefixes each line
+  with the file (`[unifi/server.log]`, `[unifi-core/system.log]`). The
+  defaults are the Network app's `server.log` and core's `system.log` and
+  `errors.log`; core has about 90 more files in `/data/unifi-core/logs`,
+  mostly empty or noisy (`discovery.client.log`, `access.log`). The time is
+  the collection time; the line keeps its own, in UTC for core and in the
+  console's time zone for the Network app. The level is taken from the line
+  (`WARN`, `- warn:`); continuation lines (stack traces) keep the previous
+  line's level.
+
+Lines matching any `logs.exclude` pattern (extended regular expressions) are
+dropped from both. The defaults drop noise of every request or every few
+seconds:
+
+- `sudo` session lines (`pam_unix(sudo:session)`, `... ; COMMAND=...`): core
+  runs `sudo uos ...` many times a minute.
+- `Failed to fetch network interfaces from discovery agent` and
+  `Can't find lanIp from network interface` (about 1000 lines an hour): core
+  asks a discovery agent on the host (`host.docker.internal:11002`, part of
+  upstream's desktop setup), which does not exist here.
+
+Expected errors at every start or update check, not filtered because they
+come with multi-line stack traces:
+
+- `Failed to retrieve anonymous network application ID`: core reads it with
+  `ubnt-systool anonidcontroller` from `/tmp/system.cfg`, which only exists
+  on UniFi hardware; it gets the null UUID, retries for about a minute and
+  gives up. Used for usage statistics only.
+- `Failed to refresh fwupdate token: cloud.getFirmwareToken was published but
+  has no subscribers`: the token comes from the UI cloud connection, which a
+  local-only console does not have. Without it core uses the public release
+  channel (no Early Access firmware); updates work.
 
 ## Testing
 
@@ -357,5 +391,3 @@ console and restore into a new installation.
   400 `api.err.SiteGatewayNotFound` on a site without a UniFi gateway (seen
   on the e2e setup, which has no devices); behaviour with a gateway is not
   verified.
-- Core's and the Network app's file logs are not in the container log (see
-  Logging).
