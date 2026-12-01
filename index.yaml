@@ -1509,6 +1509,16 @@ entries:
     version: 0.1.0
   factorio:
   - apiVersion: v2
+    appVersion: 2.1.26
+    created: "2026-12-01T22:19:28.378180054Z"
+    description: A Helm chart for Factorio
+    digest: 5ec474f46017f685f5ddff1fad3f35ea2b3d649d0a1eaf18b69384eae6234b74
+    name: factorio
+    type: application
+    urls:
+    - https://github.com/pschichtel/helm-charts/releases/download/factorio-0.1.3/factorio-0.1.3.tgz
+    version: 0.1.3
+  - apiVersion: v2
     appVersion: 2.1.25
     created: "2026-11-17T00:02:46.659479863Z"
     description: A Helm chart for Factorio
@@ -8363,4 +8373,4 @@ entries:
     urls:
     - https://github.com/pschichtel/helm-charts/releases/download/znc-0.1.0/znc-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-01T08:18:46.557844236Z"
+generated: "2026-12-01T22:19:28.380291354Z"
