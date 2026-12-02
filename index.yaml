@@ -1606,6 +1606,29 @@ entries:
     version: 0.0.1
   graylog:
   - apiVersion: v2
+    appVersion: 7.2.3-1
+    created: "2026-12-02T14:28:57.112615813Z"
+    description: Graylog is the centralized log management solution built to open
+      standards for capturing, storing, and enabling real-time analysis of terabytes
+      of machine data.
+    digest: a39bf468aa1384533233ed29ee97deeda7b01b63f20aed0f03cad8317a17e739
+    home: https://www.graylog.org
+    icon: https://global-uploads.webflow.com/5a218ef7897bf400019e2f16/5a218ef7897bf400019e2f60_logo-graylog.png
+    keywords:
+    - graylog
+    - logs
+    - syslog
+    - gelf
+    maintainers:
+    - email: phillip@schich.tel
+      name: Phillip Schichtel
+    name: graylog
+    sources:
+    - https://github.com/pschichtel/charts
+    urls:
+    - https://github.com/pschichtel/helm-charts/releases/download/graylog-0.5.2/graylog-0.5.2.tgz
+    version: 0.5.2
+  - apiVersion: v2
     appVersion: 7.2.2-1
     created: "2026-11-17T00:02:47.140234243Z"
     description: Graylog is the centralized log management solution built to open
@@ -8373,4 +8396,4 @@ entries:
     urls:
     - https://github.com/pschichtel/helm-charts/releases/download/znc-0.1.0/znc-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-01T22:19:28.380291354Z"
+generated: "2026-12-02T14:28:57.11436199Z"
