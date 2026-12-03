@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-version="$(yq .appVersion Chart.yaml)"
+version="$(yq .appVersion Chart.yaml | cut -d'-' -f1)"
 
 mkdir -p templates/generated
 cd templates/generated
