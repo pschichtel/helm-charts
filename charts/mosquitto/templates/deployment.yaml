@@ -34,7 +34,12 @@ spec:
             allowPrivilegeEscalation: false
             runAsUser: 1883
             runAsGroup: 1883
-          image: {{ print .Values.image.registry "/" .Values.image.repository ":" (.Values.image.tag | default .Chart.AppVersion) | quote }}
+          {{- $repo := print .Values.image.registry "/" .Values.image.repository }}
+          {{- if .Values.image.digest }}
+          image: {{ print $repo "@" .Values.image.digest | quote }}
+          {{- else }}
+          image: {{ print $repo ":" (.Values.image.tag | default (print .Chart.AppVersion "-alpine")) | quote }}
+          {{- end }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - name: mqtt
