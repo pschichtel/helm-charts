@@ -5026,6 +5026,15 @@ entries:
   mosquitto:
   - apiVersion: v1
     appVersion: 2.1.4
+    created: "2026-12-06T03:11:22.225400518Z"
+    description: Eclipse Mosquitto - An open source MQTT broker
+    digest: 57599e44f784665aedc27ffa83dba26f07464a4e60dab69720abc887b03ac3b6
+    name: mosquitto
+    urls:
+    - https://github.com/pschichtel/helm-charts/releases/download/mosquitto-0.4.1/mosquitto-0.4.1.tgz
+    version: 0.4.1
+  - apiVersion: v1
+    appVersion: 2.1.4
     created: "2026-12-06T02:25:09.064648415Z"
     description: Eclipse Mosquitto - An open source MQTT broker
     digest: b077f2e271ce17cb36cedca3b8ee4d4a70c6230edd323c78c57a824a4d044efc
@@ -8455,4 +8464,4 @@ entries:
     urls:
     - https://github.com/pschichtel/helm-charts/releases/download/znc-0.1.0/znc-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-06T02:25:36.91854101Z"
+generated: "2026-12-06T03:11:22.226092357Z"
