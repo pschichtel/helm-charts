@@ -1927,6 +1927,16 @@ entries:
     version: 0.1.0
   jdownloader:
   - apiVersion: v2
+    appVersion: 26.12.1
+    created: "2026-12-06T02:25:36.916514343Z"
+    description: A Helm chart for JDownloader
+    digest: e211c9e3ee680f700b1f075d9c1da9c9aa0bc0f108d666cb537d7ba1facfd769
+    name: jdownloader
+    type: application
+    urls:
+    - https://github.com/pschichtel/helm-charts/releases/download/jdownloader-0.1.19/jdownloader-0.1.19.tgz
+    version: 0.1.19
+  - apiVersion: v2
     appVersion: 26.11.2
     created: "2026-11-26T13:05:23.315187416Z"
     description: A Helm chart for JDownloader
@@ -8445,4 +8455,4 @@ entries:
     urls:
     - https://github.com/pschichtel/helm-charts/releases/download/znc-0.1.0/znc-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-06T02:25:09.065865638Z"
+generated: "2026-12-06T02:25:36.91854101Z"
