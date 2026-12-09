@@ -4784,6 +4784,16 @@ entries:
   mediawiki:
   - apiVersion: v2
     appVersion: 1.47.0
+    created: "2026-12-09T23:14:17.449486921Z"
+    description: A Helm chart for MediaWiki
+    digest: bef2cf2e8799349e3bc6ecccdd829b33894788bd45bf9ba1fed03308e234dc53
+    name: mediawiki
+    type: application
+    urls:
+    - https://github.com/pschichtel/helm-charts/releases/download/mediawiki-0.4.6/mediawiki-0.4.6.tgz
+    version: 0.4.6
+  - apiVersion: v2
+    appVersion: 1.47.0
     created: "2026-12-02T23:41:48.551306251Z"
     description: A Helm chart for MediaWiki
     digest: ecc27b6e5b33e9138516a3123847103f0f36b81f9360c3dc5aa0f637587d209f
@@ -8501,4 +8511,4 @@ entries:
     urls:
     - https://github.com/pschichtel/helm-charts/releases/download/znc-0.1.0/znc-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-09T21:30:16.356731926Z"
+generated: "2026-12-09T23:14:17.450517491Z"
