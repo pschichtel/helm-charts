@@ -7934,6 +7934,16 @@ entries:
     version: 0.1.0
   wordpress:
   - apiVersion: v2
+    appVersion: 7.2.0
+    created: "2026-12-09T01:16:48.348076401Z"
+    description: A Helm chart for WordPress
+    digest: 6bffaf87cd07f2b3bde77cd97691b826f2830d4c5faa1abf5ea104f10493cd05
+    name: wordpress
+    type: application
+    urls:
+    - https://github.com/pschichtel/helm-charts/releases/download/wordpress-0.11.4/wordpress-0.11.4.tgz
+    version: 0.11.4
+  - apiVersion: v2
     appVersion: 7.1.5
     created: "2026-11-23T21:17:42.25882513Z"
     description: A Helm chart for WordPress
@@ -8464,4 +8474,4 @@ entries:
     urls:
     - https://github.com/pschichtel/helm-charts/releases/download/znc-0.1.0/znc-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-06T03:11:22.226092357Z"
+generated: "2026-12-09T01:16:48.348987082Z"
