@@ -6275,6 +6275,23 @@ entries:
   roundcube:
   - apiVersion: v2
     appVersion: 1.7.7
+    created: "2026-12-09T21:30:16.074090984Z"
+    description: Helm Chart for Roundcube
+    digest: beacb0971ab0b1bdabb2e73959340ea458dfb8810aeb1e963024f3d295c38d58
+    keywords:
+    - roundcube
+    - roundcubemail
+    - webmail
+    name: roundcube
+    sources:
+    - https://github.com/roundcube/roundcubemail-docker
+    - https://github.com/pschichtel/helm-charts
+    type: application
+    urls:
+    - https://github.com/pschichtel/helm-charts/releases/download/roundcube-0.2.5/roundcube-0.2.5.tgz
+    version: 0.2.5
+  - apiVersion: v2
+    appVersion: 1.7.7
     created: "2026-11-27T01:08:27.088420783Z"
     description: Helm Chart for Roundcube
     digest: 32bf5987f7213f773e865293cd63ec2a8bbd3ca3fc706c5c01b3cad52b23980a
@@ -7935,6 +7952,16 @@ entries:
   wordpress:
   - apiVersion: v2
     appVersion: 7.2.0
+    created: "2026-12-09T21:30:16.355855936Z"
+    description: A Helm chart for WordPress
+    digest: e9b0721a2a90ebf2ce691f813b8bf7e7b4386c5c401222b03a4261a3ef38c9fe
+    name: wordpress
+    type: application
+    urls:
+    - https://github.com/pschichtel/helm-charts/releases/download/wordpress-0.11.5/wordpress-0.11.5.tgz
+    version: 0.11.5
+  - apiVersion: v2
+    appVersion: 7.2.0
     created: "2026-12-09T01:16:48.348076401Z"
     description: A Helm chart for WordPress
     digest: 6bffaf87cd07f2b3bde77cd97691b826f2830d4c5faa1abf5ea104f10493cd05
@@ -8474,4 +8501,4 @@ entries:
     urls:
     - https://github.com/pschichtel/helm-charts/releases/download/znc-0.1.0/znc-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-09T01:16:48.348987082Z"
+generated: "2026-12-09T21:30:16.356731926Z"
