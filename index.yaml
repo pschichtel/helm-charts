@@ -581,6 +581,18 @@ entries:
     version: 0.1.0
   dawarich:
   - apiVersion: v2
+    appVersion: 1.25.0
+    created: "2026-12-11T00:17:43.529410419Z"
+    description: Self-hosted alternative to Google Location History
+    digest: b9c0b34188d5414781787711cbe42fc29492f36cf05f4291ab3683760acb9b7c
+    name: dawarich
+    sources:
+    - https://dawarich.app
+    type: application
+    urls:
+    - https://github.com/pschichtel/helm-charts/releases/download/dawarich-0.13.1/dawarich-0.13.1.tgz
+    version: 0.13.1
+  - apiVersion: v2
     appVersion: 1.24.0
     created: "2026-11-29T14:27:23.906562201Z"
     description: Self-hosted alternative to Google Location History
@@ -8511,4 +8523,4 @@ entries:
     urls:
     - https://github.com/pschichtel/helm-charts/releases/download/znc-0.1.0/znc-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-09T23:14:17.450517491Z"
+generated: "2026-12-11T00:17:43.530559539Z"
