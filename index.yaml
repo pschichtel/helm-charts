@@ -5111,6 +5111,16 @@ entries:
     version: 0.3.0
   nextcloud-notify_push:
   - apiVersion: v2
+    appVersion: 1.5.0
+    created: "2026-12-11T19:17:47.982938616Z"
+    description: A Helm chart for nextcloud's push_notify server
+    digest: 1633f2e884ccc8c3e1073c731cbb805f05d032c9607076619447f303ad1deb37
+    name: nextcloud-notify_push
+    type: application
+    urls:
+    - https://github.com/pschichtel/helm-charts/releases/download/nextcloud-notify_push-0.5.1/nextcloud-notify_push-0.5.1.tgz
+    version: 0.5.1
+  - apiVersion: v2
     appVersion: 1.4.2
     created: "2026-11-15T15:18:29.047386436Z"
     description: A Helm chart for nextcloud's push_notify server
@@ -8523,4 +8533,4 @@ entries:
     urls:
     - https://github.com/pschichtel/helm-charts/releases/download/znc-0.1.0/znc-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-11T00:17:43.530559539Z"
+generated: "2026-12-11T19:17:47.984233122Z"
