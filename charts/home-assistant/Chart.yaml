@@ -4,4 +4,4 @@ description: A Helm chart for Home Assistant
 type: application
 version: '0.1.1'
 # renovate: image=ghcr.io/home-assistant/home-assistant
-appVersion: '2026.11.3'
+appVersion: "2026.11.3"

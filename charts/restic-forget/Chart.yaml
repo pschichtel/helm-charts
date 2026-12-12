@@ -4,4 +4,4 @@ description: A helm chart to deploy restic jobs for backup cleaning.
 type: application
 version: 0.5.3
 # renovate: image=ghcr.io/restic/restic
-appVersion: 0.20.0
+appVersion: "0.20.0"
