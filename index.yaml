@@ -1562,6 +1562,17 @@ entries:
     version: 0.1.0
   gickup:
   - apiVersion: v2
+    appVersion: 0.10.48
+    created: "2026-12-16T01:34:13.515286468Z"
+    description: A helm chart to deploy gickup.
+    digest: 3bb18d59df3c77260e91afce5043bf08dc212963f11aa970c725bd38e891b20a
+    home: https://github.com/cooperspencer/gickup
+    name: gickup
+    type: application
+    urls:
+    - https://github.com/pschichtel/helm-charts/releases/download/gickup-0.0.6/gickup-0.0.6.tgz
+    version: 0.0.6
+  - apiVersion: v2
     appVersion: 0.10.47
     created: "2026-11-17T00:02:46.914460982Z"
     description: A helm chart to deploy gickup.
@@ -8603,4 +8614,4 @@ entries:
     urls:
     - https://github.com/pschichtel/helm-charts/releases/download/znc-0.1.0/znc-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-16T01:15:26.508701576Z"
+generated: "2026-12-16T01:34:14.213666746Z"
