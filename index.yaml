@@ -4284,6 +4284,16 @@ entries:
     version: 0.1.0
   keycloak-operator-crds:
   - apiVersion: v2
+    appVersion: 26.8.3
+    created: "2026-12-16T12:26:55.559971255Z"
+    description: A Helm chart for Kubernetes
+    digest: e657c177345672bf4be3e4cd5c1ae1840de12f5bc8ee8d09c9e0bd9df10ee792
+    name: keycloak-operator-crds
+    type: application
+    urls:
+    - https://github.com/pschichtel/helm-charts/releases/download/keycloak-operator-crds-1.8.2/keycloak-operator-crds-1.8.2.tgz
+    version: 1.8.2
+  - apiVersion: v2
     appVersion: 26.8.2
     created: "2026-11-16T01:58:43.09533231Z"
     description: A Helm chart for Kubernetes
@@ -8633,4 +8643,4 @@ entries:
     urls:
     - https://github.com/pschichtel/helm-charts/releases/download/znc-0.1.0/znc-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-16T03:06:47.269789095Z"
+generated: "2026-12-16T12:26:55.797358147Z"
