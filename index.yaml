@@ -7273,6 +7273,25 @@ entries:
   unifi-os-server:
   - apiVersion: v2
     appVersion: 6.0.24
+    created: "2026-12-16T03:06:47.26834599Z"
+    description: UniFi OS Server as one container running the image's systemd, with
+      apps installable from the console, using external PostgreSQL, MongoDB and RabbitMQ.
+    digest: c26c539c82ef87d15cecbf3868961a41ad4633125fd247bd265096ab95325b24
+    keywords:
+    - unifi
+    - unifi-os
+    - unifi-network
+    - ubiquiti
+    kubeVersion: '>=1.26.0-0'
+    name: unifi-os-server
+    sources:
+    - https://github.com/unihosted/unifi-os-server-docker
+    type: application
+    urls:
+    - https://github.com/pschichtel/helm-charts/releases/download/unifi-os-server-0.5.1/unifi-os-server-0.5.1.tgz
+    version: 0.5.1
+  - apiVersion: v2
+    appVersion: 6.0.24
     created: "2026-12-16T01:15:26.508137133Z"
     description: UniFi OS Server as one container running the image's systemd, with
       apps installable from the console, using external PostgreSQL, MongoDB and RabbitMQ.
@@ -8614,4 +8633,4 @@ entries:
     urls:
     - https://github.com/pschichtel/helm-charts/releases/download/znc-0.1.0/znc-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-16T01:34:14.213666746Z"
+generated: "2026-12-16T03:06:47.269789095Z"
