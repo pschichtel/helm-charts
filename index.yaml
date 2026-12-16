@@ -2161,6 +2161,21 @@ entries:
     version: 0.1.0
   keycloak:
   - apiVersion: v2
+    appVersion: 26.8.3-0
+    created: "2026-12-16T12:30:53.833665894Z"
+    dependencies:
+    - condition: keycloak-operator.enabled
+      name: keycloak-operator
+      repository: https://schich.tel/helm-charts
+      version: 0.9.3
+    description: A Helm chart for Kubernetes
+    digest: 84858d519d990b262c5dd5cc028d276959847dd2305f2b2a968cc13de7dd74cb
+    name: keycloak
+    type: application
+    urls:
+    - https://github.com/pschichtel/helm-charts/releases/download/keycloak-0.10.3/keycloak-0.10.3.tgz
+    version: 0.10.3
+  - apiVersion: v2
     appVersion: 26.8.2-3
     created: "2026-12-03T18:44:06.297571071Z"
     dependencies:
@@ -8658,4 +8673,4 @@ entries:
     urls:
     - https://github.com/pschichtel/helm-charts/releases/download/znc-0.1.0/znc-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-16T12:28:16.70177355Z"
+generated: "2026-12-16T12:30:53.834671048Z"
