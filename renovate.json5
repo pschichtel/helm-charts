@@ -12,6 +12,11 @@
       matchPackageNames: ['docker.io/roundcube/roundcubemail'],
       extractVersion: '^(?<version>\\d+\\.\\d+\\.\\d+)-fpm-alpine-nonroot$',
     },
+    {
+      matchDatasources: ['docker'],
+      matchPackageNames: ['quay.io/keycloak/keycloak', 'quay.io/keycloak/keycloak-operator'],
+      versioning: 'regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(-(?<build>\\d+))?$',
+    },
   ],
   postUpgradeTasks: {
     commands: ['bash scripts/bump-chart-versions.sh'],
