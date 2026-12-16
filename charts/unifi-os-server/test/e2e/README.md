@@ -55,7 +55,8 @@ write), from inside the pod against `https://127.0.0.1`:
 4. Delete the pod. The new one must be ready within a few minutes with the
    same app versions (`dpkg-query -W unifi unifi-innerspace`), all units
    active (`systemctl is-system-running` = `running`) and the settings kept.
-5. `POST /api/system/reboot`: the container restarts once and comes back.
+5. `POST /api/system/reboot` answers 500 (`No connection to UOS Server
+   Manager`) since UniFi OS 6; see the chart README.
 
 ## Pitfalls seen while building this
 

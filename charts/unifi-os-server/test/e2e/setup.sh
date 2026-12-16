@@ -7,7 +7,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 CLUSTER=uos-e2e
-IMAGE=${IMAGE:-ghcr.io/unihosted/unifi-os-server-docker:5.1.42}
+IMAGE=${IMAGE:-ghcr.io/unihosted/unifi-os-server-docker:6.0.24}
 CNPG_CHART_VERSION=0.29.1          # CloudNativePG operator 1.30.1
 MCK_CHART_VERSION=1.15.0           # mongodb-kubernetes (successor of the community-operator chart)
 RABBITMQ_OPERATOR_VERSION=v2.23.3  # RabbitMQ Cluster Operator

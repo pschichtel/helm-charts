@@ -40,21 +40,25 @@ in the image) does, minus its local MongoDB/PostgreSQL handling, then
 
 1. Console identity: `/data/uos_uuid` and `/usr/lib/{platform,product_name,app_model,version}`
    (not in the image). The version string must have the upstream layout
-   `UOSSERVER.0000000.<version>.0000000.000000.0000`: the `uos` CLI parses it,
+   `UOSSERVER.0000000.v<version>.0000000.000000.0000` (UniFi OS 6 has a `v`
+   before the version, 5 had none; the default is `v` plus `appVersion`, as in
+   the upstream entrypoint): the `uos` CLI parses it,
    and with another layout `uos runnable latest-versions` fails with
    `Unsupported firmware version string`, so core cannot look up or install
    apps. The UUID is derived from the release namespace and name unless
    `console.uuid` is set, so it is stable across upgrades.
-2. Masks the local `rabbitmq-server`, `epmd` and `postgresql@14-main` units.
-   `postgresql.service` stays (a stub that the apps order themselves after).
-3. Replaces `mongodb.service` with a no-op unit (see "Network 10.6 starts a
-   MongoDB unit").
-4. PostgreSQL socket proxy (see "PostgreSQL").
-5. MongoDB and RabbitMQ settings of the Network app (see below).
-6. Creates `/boot/.fwupdate`, so that installed apps are restored at boot
+2. Runs upstream's `/root/uos-storage.sh` (see "Volumes").
+3. Masks the local `rabbitmq-server`, `epmd` and PostgreSQL units (both
+   clusters, `14-main` and `14-apps`, see "PostgreSQL"). `postgresql.service`
+   stays (a stub that the apps order themselves after).
+4. Turns `unifi-mongodb.service` into a no-op with a drop-in (see "Network
+   starts a MongoDB unit").
+5. PostgreSQL socket proxy (see "PostgreSQL").
+6. MongoDB and RabbitMQ settings of the Network app (see below).
+7. Creates `/boot/.fwupdate`, so that installed apps are restored at boot
    (see "Apps").
-7. Masks units that do not work in a container (see "systemd in a pod").
-8. Starts upstream's log forwarder (`/root/uos-logs.cjs`) and systemd.
+8. Masks units that do not work in a container (see "systemd in a pod").
+9. Starts upstream's log forwarder (`/root/uos-logs.cjs`) and systemd.
 
 No unit file of the image is edited; changes are masks, new units and
 drop-ins under `/etc/systemd/system`, written on every start (the container
@@ -90,6 +94,17 @@ spec:
       - host all all all trust
 ```
 
+UniFi OS 6 adds a second local cluster, `14-apps` (port 5434, data in
+`/data/postgresql/14/apps`), enabled through `postgresql.service.wants`. Its
+setup creates empty databases for `ulp-go`, `ucs-agent`, `unifi-directory`
+and `unifi-identity-update` there, but in 6.0.24 every app still connects to
+port 5432 (checked with `pg_stat_activity` on both). `boot.sh` masks it like
+`14-main`. If a later version moves apps to 5434 (`ulp-go-app` and
+`ucs-agent-app` already mention `14-apps`), they will fail to connect, and
+the proxy needs a second listener; do not simply point 5434 at the same
+server, as a migration from main to apps would then copy databases onto
+themselves.
+
 Restrict who can reach the server with a NetworkPolicy: the umbrella example
 (`docs/examples/umbrella`, `templates/postgresql/networkpolicy.yaml`) allows
 only the UniFi pod, the cluster's own pods and the operator. Values:
@@ -101,14 +116,24 @@ CloudNativePG's `<cluster>-app` Secret has both).
 `ulp-go` (xorm fork) always emits `... c.relname = $1AND s.table_schema = $2 ...`
 (no space after `$1`). PostgreSQL <= 14 accepts that; 15+ rejects it with
 `trailing junk after parameter`, which panics `ulp-go` on any boot where tables
-already exist. The stock image bundles PostgreSQL 14. Do not use a newer
+already exist. The stock image runs PostgreSQL 14. Do not use a newer
 server. (PostgreSQL 14 is end of life from November 2026; there is no fix short
 of patching the binary.)
+
+Still present in UniFi OS 6.0.24 (`ulp-go` 1.14.10), although the image also
+ships PostgreSQL 16 binaries. To check a new image: the binary is
+`/usr/sbin/ulp-go-app` (`/usr/bin/ulp-go` is a wrapper script);
+`grep -a -o '.\{12\}s.table_schema = \$2' /usr/sbin/ulp-go-app` shows
+`...%sAND s.table_schema = $2` (Go strings are stored back to back, so a
+fixed literal would read `%s AND`). Running the statement on the bundled
+servers (`PREPARE q(text,text) AS SELECT 1 FROM information_schema.tables s
+WHERE s.table_name = $1AND s.table_schema = $2`) works on 14 and fails on 16.
 
 ### MongoDB
 
 The Network app gets `db.mongo.uri` and `statdb.mongo.uri` in its
-`/var/lib/unifi/system.properties`. **The app keeps its own state in that
+`/data/unifi/data/system.properties` (`/var/lib/unifi` up to UniFi OS 5,
+see "Volumes"). **The app keeps its own state in that
 file** (`uuid`, `is_setup_completed`, `ucore.caps`,
 `unifi.ucore.message_box.token`, `unifi.xmx` for the memory limit, ...), so
 `boot.sh` replaces only its own keys (`db.mongo.*`, `statdb.mongo.uri`,
@@ -126,17 +151,29 @@ UniFi Network 10.5 uses `ace`, `ace_stat`, `ace_audit` (new; found through
 are built at runtime and do not appear as literals in the jar. Credentials
 are put into the URIs URL-encoded by `files/boot.sh`.
 
-### Network 10.6 starts a MongoDB unit
+### Network starts a MongoDB unit
 
 UniFi Network 10.6 runs `systemctl start unifi-mongodb`, then `mongodb`, then
 `mongod` at startup (`mongoDbInstanceService`) and refuses to start if all
 three fail (`systemctl start mongod failed (exit code 5)`), even with an
-external `db.mongo.uri`. 10.5 does not. The unit stays in "activating" and
-the app never comes up. `boot.sh` therefore replaces `mongodb.service` with
-a no-op oneshot unit instead of masking it; the app then continues with the
-configured external server. (10.6 also contains a MongoDB-to-PostgreSQL
-migrator, `com.ubnt.db.migrator.mongo2pg`; with this setup it stays on
-MongoDB.)
+external `db.mongo.uri`. 10.5 does not. (10.6 also contains a
+MongoDB-to-PostgreSQL migrator, `com.ubnt.db.migrator.mongo2pg`; with this
+setup it stays on MongoDB.)
+
+In UniFi OS 6 `unifi-mongodb.service` is a real local `mongod` (127.0.0.1:27117,
+data in `/data/unifi/data/db`), `unifi.service` has `Requires=` on it (drop-in
+`unifi-mongodb.conf`), and `mongodb.service` is masked by the image. A mask
+does not work for `unifi-mongodb`: the boot hook
+`/usr/lib/ubnt/hooks/system/bootup-top/55-unmask.py` unmasks all UniFi app
+units (`unifi`, `unifi-mongodb`, Protect's, ...) at every start, and a masked
+required unit would stop `unifi.service` anyway. `boot.sh` therefore adds a
+drop-in (`unifi-mongodb.service.d/50-chart.conf`) that empties
+`ExecStartPre`/`ExecStart`/`ExecStartPost`/`ExecStop`, runs `/bin/true` as a
+`oneshot` with `RemainAfterExit`, and turns off the watchdog and restarts.
+Network then connects only to the external server (check: `ss -tnp` shows
+no `mongod` and no connection to port 27117). Without it, the local `mongod`
+runs unused next to the external server (Network follows `db.mongo.uri`),
+costing memory and space on the volume.
 
 ### RabbitMQ: Spring properties are what count
 
@@ -184,6 +221,29 @@ backed (tmpfs) as in the upstream compose file: `/run`, `/run/lock`, `/tmp`,
 `/var/log/journal`, `/var/opt/unifi/tmp` and `/data/unifi-core/config/http`
 (nginx snippets that core generates at every start).
 
+UniFi OS 6 moved the Network app's data directory from `/var/lib/unifi` to
+`/data/unifi/data` (`/usr/lib/unifi/data` links there; the image has no
+`/var/lib/unifi` any more). Upstream's `/root/uos-storage.sh`, which
+`boot.sh` runs before systemd like the upstream entrypoint does:
+
+- copies `/var/lib/unifi` to `/data/unifi/data` once, if the latter is
+  missing or empty (through a staging directory, so a failed copy changes
+  nothing);
+- appends `is_default=false` to `system.properties` if it has a `uuid` but
+  no `is_default`: Network 10.6 treats a missing `is_default` as a request to
+  clear its database;
+- links `/persistent/unifi-core` to `/data/unifi-core/firmware` (core 6 looks
+  for its previous firmware there);
+- fixes the owner of local PostgreSQL clusters and logs (not relevant with
+  the external server).
+
+Without it, an upgrade from 5.x starts Network as a new installation (new
+`uuid`, setup state lost). The `/var/lib/unifi` mount stays as the import
+source for installations upgraded from chart 0.4 (UniFi OS 5); after the
+import it is no longer used. If a 6.x start ever ran without the import,
+`/data/unifi/data` is no longer empty and the import is skipped: stop the
+pod, move `data/unifi/data` on the volume aside, and start again.
+
 ## systemd in a pod
 
 ### Privileged container
@@ -213,16 +273,34 @@ changed by `boot.sh`:
 - `/tmp` must be a tmpfs: a disk-backed `emptyDir` is a mount of the node's
   disk (`/dev/vda`), and `tmp.mount` then waits 90 s for that device.
 - `systemd-sysctl.service`: cannot set kernel parameters.
+- `systemd-modules-load.service` (fails since systemd 257, UniFi OS 6):
+  cannot load kernel modules.
+- `shutdown-hooks-holder.service` (UniFi OS 6): at every stop its
+  `ExecStop` waits up to 20 s for `poweroff-top-invoke` or
+  `reboot-top-invoke`, which only run when the console itself powers off or
+  reboots, and whose hooks (`/usr/lib/ubnt/hooks/system/poweroff-top`:
+  printk, power-off flag, panic settings) are for hardware. A drop-in clears
+  the `ExecStop`; without it, every pod stop takes about 20 s longer.
 - journald `ReadKMsg=no`: the node's kernel log (audit messages of every
   container) would end up in the journal.
 
 ### Stop, restart, reboot
 
 The image's `STOPSIGNAL` is `SIGRTMIN+3` (systemd's "halt"), which containerd
-sends on pod deletion: systemd stops all units in order (about 2 s). A reboot
-from the console (`POST /api/system/reboot`) ends systemd; the kubelet
-restarts the container (one container restart, exit code 129), and the
-console is back after about 40 s. Restarts of single services
+sends on pod deletion: systemd stops all units in order (about 2 s).
+
+Reboot and power-off from the console do not work in UniFi OS 6: core sends
+them to the "UOS Server Manager" (the supervisor of upstream's installer on
+the host, `features.hasSupervisor` is hard-coded for the `UOSSERVER`
+platform), which does not exist in a pod, so `POST /api/system/reboot`
+answers 500 `No connection to UOS Server Manager`. Upstream's Docker image
+has the same limitation. Restart by deleting the pod. The same channel
+carries `poweroff`, `restart`, `resetToDefaults`, `firmwareUpdate`,
+`firmwareUpdateToken`, `firmwareReleaseChannel`, `exportSupportData`,
+`getResources`/`setResources` and `getPorts`/`setPorts` (strings `Ma("...")`
+in `/usr/share/unifi-core/app/service.js`); only reboot was tried. In
+UniFi OS 5 a console reboot ended systemd and the kubelet restarted the
+container. Restarts of single services
 (`systemctl restart unifi`, e.g. after changing the Network memory limit) are
 done by systemd itself.
 
@@ -377,8 +455,23 @@ pre-created PostgreSQL roles with passwords and configurable database names,
 whereas the apps now create their own with the stock names. Back up from the
 console and restore into a new installation.
 
+## Upgrading from 0.4 (UniFi OS 5 to 6)
+
+The image moves from Debian 11 (bullseye) to 13 (trixie) and systemd 247 to
+257. Network's data is imported automatically (see "Volumes"). **Apps
+installed or updated from the console (InnerSpace, a newer Network than the
+image's) are not restored**: the package cache is per Debian release
+(`/persistent/dpkg/<suite>`), and bullseye packages do not install on
+trixie. Reinstall them from the console once after the upgrade; their data
+(`/data/<app>`, PostgreSQL) is kept. `/persistent/dpkg/bullseye` can then be
+deleted. Core migrates its PostgreSQL database on the first start, so take a
+backup (volume and PostgreSQL) before upgrading; going back to 0.4 is not
+tested.
+
 ## Known gaps
 
+- Console reboot and power-off (and the other functions of the host's "UOS
+  Server Manager", see "Stop, restart, reboot") do not work in UniFi OS 6.
 - The setup wizard is verified to complete with a local account ("Proceed
   Without a UI Account"), not with a UI account, and device adoption is not
   verified.

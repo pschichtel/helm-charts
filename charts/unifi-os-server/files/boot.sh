@@ -16,27 +16,50 @@ echo "$UOS_PRODUCT_NAME" > /usr/lib/product_name
 echo "$UOS_APP_MODEL" > /usr/lib/app_model
 echo "$UOS_VERSION" > /usr/lib/version
 
-# --- the local data services are replaced by the external ones. Not useful
-# in a privileged container: kernel parameters (systemd-sysctl), and logins on
-# the node's consoles, which also make systemd wait 90 s for their devices.
-for u in rabbitmq-server.service epmd.service epmd.socket systemd-sysctl.service \
+# --- volume layout of UniFi OS 6 (upstream's own script): /persistent links,
+# and a one-time import of Network's data from /var/lib/unifi into
+# /data/unifi/data (with is_default=false, without which Network 10.6 clears
+# its database).
+/bin/bash /root/uos-storage.sh
+
+# --- the local data services are replaced by the external ones (both
+# PostgreSQL clusters, the main one and "apps"). Not useful in a privileged
+# container: kernel parameters and modules, and logins on the node's consoles,
+# which also make systemd wait 90 s for their devices.
+for u in rabbitmq-server.service epmd.service epmd.socket \
   postgresql@14-main.service postgresql-cluster@14-main.service \
+  postgresql@14-apps.service postgresql-cluster@14-apps.service \
+  systemd-sysctl.service systemd-modules-load.service \
   getty@.service serial-getty@.service; do
   ln -sfn /dev/null "/etc/systemd/system/$u"
 done
 # the node's kernel log is visible here; keep it out of the journal
 mkdir -p /etc/systemd/journald.conf.d
 printf '[Journal]\nReadKMsg=no\n' > /etc/systemd/journald.conf.d/50-chart.conf
-# Network 10.6+ runs "systemctl start mongodb" (or mongod, unifi-mongodb) at
-# startup and refuses to start if all fail; a no-op unit lets it continue
-# with the external server from system.properties.
-cat > /etc/systemd/system/mongodb.service <<EOF
+# at every stop this waits 20 s for the console's own poweroff/reboot hooks
+# (hardware only), which do not run when the pod is deleted
+mkdir -p /etc/systemd/system/shutdown-hooks-holder.service.d
+printf '[Service]\nExecStop=\n' > /etc/systemd/system/shutdown-hooks-holder.service.d/50-chart.conf
+# Network's unit requires unifi-mongodb.service (a local mongod), and Network
+# 10.6+ runs "systemctl start unifi-mongodb" at startup and refuses to start if
+# that fails. A boot hook of the image unmasks it on every start, so it becomes
+# a no-op with a drop-in instead; Network then uses the external server from
+# system.properties.
+mkdir -p /etc/systemd/system/unifi-mongodb.service.d
+cat > /etc/systemd/system/unifi-mongodb.service.d/50-chart.conf <<EOF
 [Unit]
-Description=MongoDB (external server, nothing runs here)
+Description=UniFi MongoDB (external server, nothing runs here)
 [Service]
 Type=oneshot
 RemainAfterExit=yes
+Restart=no
+WatchdogSec=0
+NotifyAccess=none
+ExecStartPre=
+ExecStart=
 ExecStart=/bin/true
+ExecStartPost=
+ExecStop=
 EOF
 
 # --- PostgreSQL: the apps connect to the local socket (and 127.0.0.1:5432) as
@@ -67,7 +90,7 @@ ln -sfn ../uos-postgresql-proxy.socket /etc/systemd/system/sockets.target.wants/
 # --- MongoDB and RabbitMQ for the Network app: keys in its system.properties
 # (the app keeps its own state in the same file, so only these keys are
 # replaced) and Spring's RabbitMQ settings in a unit drop-in.
-mkdir -p /etc/uos-chart /var/lib/unifi
+mkdir -p /etc/uos-chart
 if [ "${RABBITMQ_TLS:-false}" = true ]; then
   rm -f /etc/uos-chart/rabbitmq-truststore.p12
   keytool -import -noprompt -alias rabbitmq-ca -file "$RABBITMQ_TLS_CA_FILE" -storetype PKCS12 \
@@ -102,7 +125,7 @@ if env("UOS_SYSTEM_IP"):
     props["system_ip"] = env("UOS_SYSTEM_IP")
 managed = set(props) | {"system_ip"}
 
-path = "/var/lib/unifi/system.properties"
+path = "/data/unifi/data/system.properties"
 keep = []
 if os.path.exists(path):
     with open(path) as f:
@@ -143,7 +166,7 @@ with os.fdopen(fd, "w") as f:
     for k, v in spring.items():
         f.write("%s=%s\n" % (k, q(v)))
 EOF
-chown unifi:unifi /var/lib/unifi /var/lib/unifi/system.properties
+chown unifi:unifi /data/unifi/data/system.properties
 mkdir -p /etc/systemd/system/unifi.service.d
 cat > /etc/systemd/system/unifi.service.d/50-chart.conf <<EOF
 [Service]
