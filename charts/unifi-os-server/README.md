@@ -95,15 +95,32 @@ spec:
 ```
 
 UniFi OS 6 adds a second local cluster, `14-apps` (port 5434, data in
-`/data/postgresql/14/apps`), enabled through `postgresql.service.wants`. Its
-setup creates empty databases for `ulp-go`, `ucs-agent`, `unifi-directory`
-and `unifi-identity-update` there, but in 6.0.24 every app still connects to
-port 5432 (checked with `pg_stat_activity` on both). `boot.sh` masks it like
-`14-main`. If a later version moves apps to 5434 (`ulp-go-app` and
-`ucs-agent-app` already mention `14-apps`), they will fail to connect, and
-the proxy needs a second listener; do not simply point 5434 at the same
-server, as a migration from main to apps would then copy databases onto
-themselves.
+`/data/postgresql/14/apps`, settings in `/etc/default/postgresql/14-apps`
+from the `unifi-core` package), enabled through `postgresql.service.wants`.
+In 6.0.24 nothing uses it: no unit, script, config or binary of core,
+`ulp-go`, `ucs-agent`, `unifi-directory`, `unifi-identity-update` or
+`uid-agent` refers to port 5434 or the cluster (searched by string), core's
+`config/default.yaml` has `port: 5432`, and with the cluster running every
+app connection went to 5432 (`pg_stat_activity` on both). `boot.sh` masks it
+like `14-main`.
+
+**The mask is required, not just tidy.** The apps' pre-start hooks create
+their roles and databases with plain `createuser`/`createdb`/`psql` (no
+port). Debian's `pg_wrapper` sends those to the only cluster configured in
+`/etc/postgresql`, which with `14-apps` running is `14-apps`: in a test with
+the cluster unmasked, the hooks created `ulp-go`, `ucs-agent`,
+`unifi-directory`, `unifi-identity-update` and `ulp-go-syslog` locally on
+5434, while the apps themselves connect to 5432. On a new installation the
+roles would then be missing on the external server. With both clusters
+masked, `/etc/postgresql` is empty, `pg_lsclusters` lists nothing, and the
+wrapper falls back to the socket on 5432, i.e. the proxy (check: `sudo -u
+postgres psql -Atc 'select inet_server_addr()'` prints the external
+server's address). Apps installed from the console bring their own hooks;
+InnerSpace is verified, others (Protect, Access, ...) are not.
+
+If a later version moves apps to 5434, they will fail to connect, and the
+proxy needs a second listener; do not simply point 5434 at the same server,
+as a migration from main to apps would then copy databases onto themselves.
 
 Restrict who can reach the server with a NetworkPolicy: the umbrella example
 (`docs/examples/umbrella`, `templates/postgresql/networkpolicy.yaml`) allows
