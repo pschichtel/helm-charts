@@ -78,9 +78,10 @@ packages bring these hooks with them; InnerSpace's for example hardcodes
 
 Configuring each app for an external server would mean per-app work for
 every app and every upgrade. Instead, `uos-postgresql-proxy.socket` listens
-on `/run/postgresql/.s.PGSQL.5432` and `127.0.0.1:5432`, and
-`uos-postgresql-proxy.service` (systemd's own `systemd-socket-proxyd`)
-forwards both to the external server. The apps then behave exactly as on a
+on `/run/postgresql/.s.PGSQL.5432` and `127.0.0.1:5432`, plus the same on
+port 5434 (see "The apps cluster"), and `uos-postgresql-proxy.service`
+(systemd's own `systemd-socket-proxyd`) forwards all of them to the external
+server. The apps then behave exactly as on a
 stock console, including apps installed later.
 
 The price: **the external server must accept password-less connections from
@@ -94,33 +95,47 @@ spec:
       - host all all all trust
 ```
 
+#### The apps cluster (port 5434, Network 11)
+
 UniFi OS 6 adds a second local cluster, `14-apps` (port 5434, data in
 `/data/postgresql/14/apps`, settings in `/etc/default/postgresql/14-apps`
 from the `unifi-core` package), enabled through `postgresql.service.wants`.
-In 6.0.24 nothing uses it: no unit, script, config or binary of core,
-`ulp-go`, `ucs-agent`, `unifi-directory`, `unifi-identity-update` or
-`uid-agent` refers to port 5434 or the cluster (searched by string), core's
-`config/default.yaml` has `port: 5432`, and with the cluster running every
-app connection went to 5432 (`pg_stat_activity` on both). `boot.sh` masks it
-like `14-main`.
+**UniFi Network 11 keeps its data there** instead of in MongoDB:
+`unifi.service` runs with `-Dunifi.active.db.mode=postgresql` and starts only
+after the new `unifi-init.service` (`unifi-network-service-helper init-uos`,
+`POSTGRES_PORT="5434"` in `/usr/sbin/unifi-network-service-helper`), which
+waits up to 10 minutes for `pg_isready -p 5434` and creates the role
+`unifi_network_admin`. Network then creates the database `unifi-network` and
+also connects as `postgres`. Without a server on 5434, `unifi-init` hangs and
+`unifi.service` fails over and over with `status=3/NOTIMPLEMENTED` (its
+`ExecStartPre=systemctl is-active unifi-init.service`). Network 10.x, core
+and the other apps of UniFi OS 6.0.24 use only 5432 (`pg_stat_activity`;
+no other unit, script or config refers to 5434).
 
-**The mask is required, not just tidy.** The apps' pre-start hooks create
-their roles and databases with plain `createuser`/`createdb`/`psql` (no
-port). Debian's `pg_wrapper` sends those to the only cluster configured in
-`/etc/postgresql`, which with `14-apps` running is `14-apps`: in a test with
-the cluster unmasked, the hooks created `ulp-go`, `ucs-agent`,
-`unifi-directory`, `unifi-identity-update` and `ulp-go-syslog` locally on
-5434, while the apps themselves connect to 5432. On a new installation the
-roles would then be missing on the external server. With both clusters
-masked, `/etc/postgresql` is empty, `pg_lsclusters` lists nothing, and the
-wrapper falls back to the socket on 5432, i.e. the proxy (check: `sudo -u
-postgres psql -Atc 'select inet_server_addr()'` prints the external
-server's address). Apps installed from the console bring their own hooks;
-InnerSpace is verified, others (Protect, Access, ...) are not.
+The proxy therefore also listens on 5434 and forwards it to the same external
+server. That is safe because the names do not overlap: on a console the two
+clusters hold different databases (`unifi-network` on apps; core, `ulp-go`,
+... on main), and Network's role and database are new names. Verified:
+update 10.6.109 to 11.1.61 from the console; `unifi_network_admin` and
+`unifi-network` appear on the external server, the migration (see
+"MongoDB") succeeds, and Java holds connections only on 5434 (`ss -tnp`).
+Should a later version use 5434 for databases that also exist on 5432, or
+move databases from main to apps, the two ports need separate servers.
 
-If a later version moves apps to 5434, they will fail to connect, and the
-proxy needs a second listener; do not simply point 5434 at the same server,
-as a migration from main to apps would then copy databases onto themselves.
+The local cluster stays masked (with `14-main`), and **the mask is
+required**. The apps' pre-start hooks create their roles and databases with
+plain `createuser`/`createdb`/`psql` (no port). Debian's `pg_wrapper` sends
+those to the only cluster configured in `/etc/postgresql`, which with
+`14-apps` running is `14-apps`: in a test with the cluster unmasked, the
+hooks created `ulp-go`, `ucs-agent`, `unifi-directory`,
+`unifi-identity-update` and `ulp-go-syslog` locally on 5434, while the apps
+themselves connect to 5432. On a new installation the roles would then be
+missing on the external server. With both clusters masked, `/etc/postgresql`
+is empty, `pg_lsclusters` lists nothing, and the wrapper falls back to the
+socket on 5432, i.e. the proxy (check: `sudo -u postgres psql -Atc 'select
+inet_server_addr()'` prints the external server's address; `pg_isready -p
+5434` answers through the proxy). `unifi.service`'s `Wants=` on the masked
+units is harmless.
 
 Restrict who can reach the server with a NetworkPolicy: the umbrella example
 (`docs/examples/umbrella`, `templates/postgresql/networkpolicy.yaml`) allows
@@ -134,7 +149,8 @@ CloudNativePG's `<cluster>-app` Secret has both).
 (no space after `$1`). PostgreSQL <= 14 accepts that; 15+ rejects it with
 `trailing junk after parameter`, which panics `ulp-go` on any boot where tables
 already exist. The stock image runs PostgreSQL 14. Do not use a newer
-server. (PostgreSQL 14 is end of life from November 2026; there is no fix short
+server (Network 11's database is on the same server, so this applies to it
+too). (PostgreSQL 14 is end of life from November 2026; there is no fix short
 of patching the binary.)
 
 Still present in UniFi OS 6.0.24 (`ulp-go` 1.14.10), although the image also
@@ -167,6 +183,15 @@ UniFi Network 10.5 uses `ace`, `ace_stat`, `ace_audit` (new; found through
 `clusterMonitor` on `admin`. The database names other than `ace`/`ace_stat`
 are built at runtime and do not appear as literals in the jar. Credentials
 are put into the URIs URL-encoded by `files/boot.sh`.
+
+**Network 11 moves to PostgreSQL.** At its first start the embedded
+`db-migrator` copies everything from MongoDB into the `unifi-network`
+database (`mongo2pg.*` steps in `/data/unifi/logs/migration.log`, ending with
+`Phase 1 completed; version file stamped as <version>`); afterwards Network
+no longer connects to MongoDB. The migration is one way: back up MongoDB
+before updating to 11 to be able to go back to 10.x. The MongoDB settings stay
+required (Network 10.x, the migration source, and new installations, which
+start on the image's Network 10.6).
 
 ### Network starts a MongoDB unit
 
@@ -487,6 +512,13 @@ tested.
 
 ## Known gaps
 
+- Network 11 needs chart 0.5.1 or later (the 5434 listener, see "The apps
+  cluster"). An instance updated to 11 on 0.5.0 keeps failing to start
+  Network (`unifi.service` status 3, `unifi-init` waiting); upgrading the
+  chart fixes it at the next start, which then runs the migration.
+- Network 11's MongoDB-to-PostgreSQL migration is verified only with a small
+  test data set; large installations may take noticeably longer at the first
+  start.
 - Console reboot and power-off (and the other functions of the host's "UOS
   Server Manager", see "Stop, restart, reboot") do not work in UniFi OS 6.
 - The setup wizard is verified to complete with a local account ("Proceed

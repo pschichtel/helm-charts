@@ -63,15 +63,18 @@ ExecStop=
 EOF
 
 # --- PostgreSQL: the apps connect to the local socket (and 127.0.0.1:5432) as
-# password-less roles and create their roles and databases as "postgres". A
-# systemd socket proxy forwards both to the external server, which therefore
-# has to trust the pod.
+# password-less roles and create their roles and databases as "postgres";
+# Network 11+ does the same on the "apps" cluster's port 5434. A systemd socket
+# proxy forwards all of them to the external server, which therefore has to
+# trust the pod.
 cat > /etc/systemd/system/uos-postgresql-proxy.socket <<EOF
 [Unit]
 Description=Socket of the external PostgreSQL server
 [Socket]
 ListenStream=/run/postgresql/.s.PGSQL.5432
 ListenStream=127.0.0.1:5432
+ListenStream=/run/postgresql/.s.PGSQL.5434
+ListenStream=127.0.0.1:5434
 SocketMode=0777
 [Install]
 WantedBy=sockets.target

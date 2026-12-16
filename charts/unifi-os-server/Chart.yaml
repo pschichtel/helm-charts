@@ -5,7 +5,7 @@ description: >-
   installable from the console, using external PostgreSQL, MongoDB and
   RabbitMQ.
 type: application
-version: 0.5.0
+version: 0.5.1
 # renovate: image=ghcr.io/unihosted/unifi-os-server-docker
 appVersion: "6.0.24"
 # Mixed TCP/UDP LoadBalancer services (inform + STUN) need Kubernetes 1.26+.
