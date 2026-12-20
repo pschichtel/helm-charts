@@ -7721,6 +7721,16 @@ entries:
     version: 0.1.0
   vaultwarden:
   - apiVersion: v2
+    appVersion: 1.38.0
+    created: "2026-12-20T23:20:23.393133536Z"
+    description: A Helm chart for Kubernetes
+    digest: d0e8bcac051f0fcf160d7a0eab3764acc3a5e51e204a3b6c78fa523c50f65eed
+    name: vaultwarden
+    type: application
+    urls:
+    - https://github.com/pschichtel/helm-charts/releases/download/vaultwarden-0.9.6/vaultwarden-0.9.6.tgz
+    version: 0.9.6
+  - apiVersion: v2
     appVersion: 1.37.5
     created: "2026-11-17T00:02:49.07743991Z"
     description: A Helm chart for Kubernetes
@@ -8724,4 +8734,4 @@ entries:
     urls:
     - https://github.com/pschichtel/helm-charts/releases/download/znc-0.1.0/znc-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-20T21:08:04.553729339Z"
+generated: "2026-12-20T23:20:23.395304193Z"
