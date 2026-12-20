@@ -122,6 +122,22 @@ update 10.6.109 to 11.1.61 from the console; `unifi_network_admin` and
 Should a later version use 5434 for databases that also exist on 5432, or
 move databases from main to apps, the two ports need separate servers.
 
+Network 11 also connects to the database `postgres` as
+`unifi_network_admin` (`DB_ADMIN/"postgres"`; seen in `pg_stat_activity`),
+which works only while PUBLIC may connect there, PostgreSQL's default.
+CloudNativePG 1.31 and later revoke `CONNECT` from PUBLIC on `postgres`,
+`template1` and the app database when a cluster is bootstrapped (`initdb`);
+the ACL of `postgres` then reads `=T/postgres` plus explicit grants to
+`postgres`, `cnpg_metrics_exporter` and `streaming_replica` (check: `\l
+postgres`). Clusters bootstrapped with an older operator keep the default,
+also after an operator upgrade. On such a server Network 11 fails at every
+start with `FATAL: permission denied for database "postgres"` (`User does
+not have CONNECT privilege`), before its migration. `boot.sh` therefore adds
+`ExecStartPost=` to `unifi-init.service` (after the role exists) that runs
+`GRANT CONNECT ON DATABASE postgres TO unifi_network_admin` as `postgres`
+through the proxy; the grant is idempotent. Without CloudNativePG, the same
+applies to any server where PUBLIC may not connect to `postgres`.
+
 The local cluster stays masked (with `14-main`), and **the mask is
 required**. The apps' pre-start hooks create their roles and databases with
 plain `createuser`/`createdb`/`psql` (no port). Debian's `pg_wrapper` sends

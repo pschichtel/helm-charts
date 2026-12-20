@@ -87,6 +87,14 @@ After=uos-postgresql-proxy.socket
 [Service]
 ExecStart=/lib/systemd/systemd-socket-proxyd ${PG_HOST}:${PG_PORT}
 EOF
+# Network 11+ also connects to the database "postgres" as its own role, which
+# unifi-init.service creates; servers that do not let PUBLIC connect there
+# (CloudNativePG >= 1.31 at bootstrap) refuse it.
+mkdir -p /etc/systemd/system/unifi-init.service.d
+cat > /etc/systemd/system/unifi-init.service.d/50-chart.conf <<EOF
+[Service]
+ExecStartPost=/usr/bin/psql -h /run/postgresql -p 5434 -U postgres -d postgres -Xqc "GRANT CONNECT ON DATABASE postgres TO unifi_network_admin"
+EOF
 mkdir -p /etc/systemd/system/sockets.target.wants
 ln -sfn ../uos-postgresql-proxy.socket /etc/systemd/system/sockets.target.wants/uos-postgresql-proxy.socket
 
