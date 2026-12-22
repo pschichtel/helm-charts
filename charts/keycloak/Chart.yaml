@@ -2,12 +2,12 @@ apiVersion: v2
 name: keycloak
 description: A Helm chart for Kubernetes
 type: application
-version: 0.10.4
+version: 0.10.5
 # renovate: image=quay.io/keycloak/keycloak
-appVersion: "26.8.4-0"
+appVersion: "26.8.4-1"
 
 dependencies:
 - name: keycloak-operator
   repository: https://schich.tel/helm-charts
-  version: 0.9.4
+  version: 0.9.5
   condition: keycloak-operator.enabled
