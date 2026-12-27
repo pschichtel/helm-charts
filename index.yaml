@@ -581,6 +581,18 @@ entries:
     version: 0.1.0
   dawarich:
   - apiVersion: v2
+    appVersion: 1.26.5
+    created: "2026-12-27T22:07:54.461387613Z"
+    description: Self-hosted alternative to Google Location History
+    digest: 5203c54961d293711f0e0a907468f21165f7c7cb76439a1feb062fdc53108a06
+    name: dawarich
+    sources:
+    - https://dawarich.app
+    type: application
+    urls:
+    - https://github.com/pschichtel/helm-charts/releases/download/dawarich-0.14.2/dawarich-0.14.2.tgz
+    version: 0.14.2
+  - apiVersion: v2
     appVersion: 1.26.1
     created: "2026-12-22T01:54:46.783214729Z"
     description: Self-hosted alternative to Google Location History
@@ -2214,6 +2226,21 @@ entries:
     - https://github.com/pschichtel/helm-charts/releases/download/jdownloader-0.1.0/jdownloader-0.1.0.tgz
     version: 0.1.0
   keycloak:
+  - apiVersion: v2
+    appVersion: 26.8.4-2
+    created: "2026-12-27T22:07:54.591380278Z"
+    dependencies:
+    - condition: keycloak-operator.enabled
+      name: keycloak-operator
+      repository: https://schich.tel/helm-charts
+      version: 0.9.6
+    description: A Helm chart for Kubernetes
+    digest: 5367840ede24b3909efc01d92d4797e462f8d94768a1462b48babe4ad3c2dafb
+    name: keycloak
+    type: application
+    urls:
+    - https://github.com/pschichtel/helm-charts/releases/download/keycloak-0.10.6/keycloak-0.10.6.tgz
+    version: 0.10.6
   - apiVersion: v2
     appVersion: 26.8.4-1
     created: "2026-12-22T17:23:04.86310718Z"
@@ -4994,6 +5021,16 @@ entries:
     - https://github.com/pschichtel/helm-charts/releases/download/keycloak-webhook-router-0.1.0/keycloak-webhook-router-0.1.0.tgz
     version: 0.1.0
   mediawiki:
+  - apiVersion: v2
+    appVersion: 1.47.2
+    created: "2026-12-27T22:07:54.727747592Z"
+    description: A Helm chart for MediaWiki
+    digest: 5e8b619f1552f3a1f1a153f389002d0123bdf235905d5e88834beaddf68a5f5d
+    name: mediawiki
+    type: application
+    urls:
+    - https://github.com/pschichtel/helm-charts/releases/download/mediawiki-0.4.8/mediawiki-0.4.8.tgz
+    version: 0.4.8
   - apiVersion: v2
     appVersion: 1.47.1
     created: "2026-12-16T21:23:26.952353716Z"
@@ -8851,4 +8888,4 @@ entries:
     urls:
     - https://github.com/pschichtel/helm-charts/releases/download/znc-0.1.0/znc-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-27T21:35:04.547351222Z"
+generated: "2026-12-27T22:07:54.729513854Z"
