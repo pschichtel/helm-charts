@@ -2,8 +2,8 @@ apiVersion: v2
 name: dawarich
 description: "Self-hosted alternative to Google Location History"
 type: application
-version: 0.14.2
+version: 0.14.3
 # renovate: image=docker.io/freikin/dawarich
-appVersion: "1.26.5"
+appVersion: "1.26.6"
 sources:
   - https://dawarich.app
