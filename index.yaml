@@ -1987,6 +1987,16 @@ entries:
     version: 0.1.0
   home-assistant:
   - apiVersion: v2
+    appVersion: 2026.12.4
+    created: "2026-12-28T22:20:45.392507192Z"
+    description: A Helm chart for Home Assistant
+    digest: c9f5175d7c09b5c118506d46284e688c76f367d10ba244b2d91dba71b5ebd6ca
+    name: home-assistant
+    type: application
+    urls:
+    - https://github.com/pschichtel/helm-charts/releases/download/home-assistant-0.1.4/home-assistant-0.1.4.tgz
+    version: 0.1.4
+  - apiVersion: v2
     appVersion: 2026.12.3
     created: "2026-12-20T02:47:05.994482135Z"
     description: A Helm chart for Home Assistant
@@ -8900,4 +8910,4 @@ entries:
     urls:
     - https://github.com/pschichtel/helm-charts/releases/download/znc-0.1.0/znc-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-28T17:40:04.981681537Z"
+generated: "2026-12-28T22:20:45.394137993Z"
